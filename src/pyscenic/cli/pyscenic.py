@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 import os
+
 # Set number of threads to use for OpenBLAS.
 os.environ["OPENBLAS_NUM_THREADS"] = "1"
 
@@ -269,6 +270,7 @@ def prune_targets_command(args):
             f"{os.path.dirname(args.output.name)}/regulons.xls",
             f"{os.path.dirname(args.output.name)}/TF_TargetGenes.xls",
         )
+
 
 def aucell_command(args):
     """

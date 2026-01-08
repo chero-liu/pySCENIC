@@ -41,30 +41,37 @@ def process_tf_genes(input_path, output_path):
     input_path: 输入文件路径，即regulons.xls的路径
     output_path: 输出文件路径
     """
-    data = pd.read_csv(input_path, sep='\t')
-    
+    data = pd.read_csv(input_path, sep="\t")
+
     if "TF" not in data.columns or "TargetGenes" not in data.columns:
         raise ValueError("输入文件必须包含'TF'和'TargetGenes'列")
-    
+
     def merge_genes(genes_series):
         all_genes = []
         for genes_str in genes_series:
             if pd.notna(genes_str):
-                genes = [gene.strip() for gene in str(genes_str).split(',') if gene.strip()]
+                genes = [
+                    gene.strip() for gene in str(genes_str).split(",") if gene.strip()
+                ]
                 all_genes.extend(genes)
         unique_genes = sorted(list(set(all_genes)))
-        return ','.join(unique_genes)
-    
-    merged_df = data[["TF", "TargetGenes"]].groupby('TF')['TargetGenes'].apply(merge_genes).reset_index()
-    
-    split_genes = merged_df['TargetGenes'].str.split(',', expand=True)
-    
-    result_df = pd.concat([merged_df['TF'], split_genes], axis=1)
-    
-    with open(output_path, 'w') as f:
+        return ",".join(unique_genes)
+
+    merged_df = (
+        data[["TF", "TargetGenes"]]
+        .groupby("TF")["TargetGenes"]
+        .apply(merge_genes)
+        .reset_index()
+    )
+
+    split_genes = merged_df["TargetGenes"].str.split(",", expand=True)
+
+    result_df = pd.concat([merged_df["TF"], split_genes], axis=1)
+
+    with open(output_path, "w") as f:
         for _, row in result_df.iterrows():
             row_data = [str(item) for item in row.tolist() if pd.notna(item)]
-            f.write('\t'.join(row_data) + '\n')
+            f.write("\t".join(row_data) + "\n")
 
 
 def modify_regulons(file_path: str, output_path: str):
